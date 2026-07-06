@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asistencia Actividades - Alcaldía de Soledad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+    <style>
+        /* ===== CSS INSTITUCIONAL ===== */
+        :root {
+            --navy: #0a1628;
+            --navy2: #112240;
+            --gold: #f5c842;
+            --green: #1a7a47;
+            --green2: #0e5c34;
+            --orange: #e67e22;
+            --red: #c0392b;
+            --text: #e8e0d0;
+            --muted: #8da0b3;
+            --card-bg: rgba(17, 34, 64, 0.85);
+            --border: rgba(245, 200, 66, 0.18);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            --radius: 28px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(26, 122, 71, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(245, 200, 66, 0.12) 0%, transparent 60%);
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(245, 200, 66, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 200, 66, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 14px 40px;
+            background: rgba(10, 22, 40, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-area img {
+            height: 50px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .logo-area .logo-text {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .logo-area .logo-text span {
+            color: var(--gold);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-institucional {
+            background: rgba(245, 200, 66, 0.10);
+            border: 1px solid var(--border);
+            color: var(--gold);
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-institucional:hover {
+            background: var(--gold);
+            color: var(--navy);
+            border-color: var(--gold);
+        }
+
+        .btn-institucional.danger:hover {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red);
+        }
+
+        .btn-institucional.success:hover {
+            background: var(--green);
+            color: #fff;
+            border-color: var(--green);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+        }
+
+        .hero .hero-logo {
+            max-height: 80px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .hero h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero .subtitulo {
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .hero .fecha-actual {
+            margin-top: 10px;
+            color: var(--gold);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1100px;
+            margin: 20px auto 40px;
+            padding: 0 20px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 36px;
+            backdrop-filter: blur(4px);
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(245, 200, 66, 0.30);
+        }
+
+        .card h2 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.6rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h2 i {
+            color: var(--gold);
+            font-size: 1.4rem;
+        }
+
+        .card h2 .badge {
+            font-size: 0.7rem;
+            background: rgba(245, 200, 66, 0.15);
+            color: var(--gold);
+            padding: 2px 14px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-left: 8px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* ===== FORMULARIOS ===== */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            align-items: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            flex: 1 1 180px;
+            min-width: 140px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(245, 200, 66, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .form-group input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .form-group .input-icon {
+            position: relative;
+        }
+
+        .form-group .input-icon i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group .input-icon input {
+            padding-left: 38px;
+        }
+
+        .btn {
+            padding: 10px 26px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            background: var(--gold);
+            color: var(--navy);
+            border: 1px solid var(--gold);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 200, 66, 0.25);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(245, 200, 66, 0.08);
+            border-color: var(--gold);
+            box-shadow: none;
+        }
+
+        .btn-success {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: var(--green2);
+            border-color: var(--green2);
+            box-shadow: 0 6px 20px rgba(26, 122, 71, 0.30);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #a93226;
+            border-color: #a93226;
+            box-shadow: 0 6px 20px rgba(192, 57, 43, 0.30);
+        }
+
+        .btn-sm {
+            padding: 6px 16px;
+            font-size: 0.8rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ===== RESULTADO DE BÚSQUEDA ===== */
+        .search-result {
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-top: 8px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-result.found {
+            display: flex;
+            background: rgba(26, 122, 71, 0.15);
+            border: 1px solid rgba(26, 122, 71, 0.30);
+            color: #7ddfa0;
+        }
+
+        .search-result.not-found {
+            display: flex;
+            background: rgba(192, 57, 43, 0.12);
+            border: 1px solid rgba(192, 57, 43, 0.25);
+            color: #f1948a;
+        }
+
+        .search-result.duplicate {
+            display: flex;
+            background: rgba(230, 126, 34, 0.12);
+            border: 1px solid rgba(230, 126, 34, 0.25);
+            color: #f5b041;
+        }
+
+        .search-result i {
+            font-size: 1.2rem;
+        }
+
+        /* ===== TABLA DE ASISTENCIA ===== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            min-width: 500px;
+        }
+
+        table thead {
+            background: rgba(245, 200, 66, 0.08);
+        }
+
+        table th {
+            text-align: left;
+            padding: 14px 18px;
+            font-weight: 600;
+            color: var(--gold);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table td {
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(245, 200, 66, 0.06);
+            vertical-align: middle;
+        }
+
+        table tbody tr:hover {
+            background: rgba(245, 200, 66, 0.04);
+        }
+
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .table-empty i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        .badge-count {
+            background: var(--gold);
+            color: var(--navy);
+            padding: 2px 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .remove-btn:hover {
+            color: var(--red);
+            background: rgba(192, 57, 43, 0.15);
+        }
+
+        /* ===== MANUAL ADD ===== */
+        .manual-toggle {
+            margin-top: 14px;
+        }
+
+        .manual-form {
+            display: none;
+            margin-top: 16px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px dashed var(--border);
+        }
+
+        .manual-form.open {
+            display: block;
+        }
+
+        .manual-form .form-row {
+            margin-bottom: 0;
+        }
+
+        /* ===== STATS ===== */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stats .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .stats .stat-item i {
+            color: var(--gold);
+            font-size: 1.2rem;
+        }
+
+        .stats .stat-item strong {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        /* ===== ACTIONS ===== */
+        .actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast {
+            padding: 14px 22px;
+            border-radius: 16px;
+            background: var(--navy2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        .toast.success i {
+            color: #7ddfa0;
+        }
+        .toast.error i {
+            color: #f1948a;
+        }
+        .toast.warning i {
+            color: #f5b041;
+        }
+        .toast.info i {
+            color: #85c1e9;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        footer .logo-footer img {
+            height: 40px;
+            margin-bottom: 8px;
+            filter: brightness(0.8);
+        }
+
+        /* ===== ENCABEZADO/PIE SOLO PARA IMPRESIÓN ===== */
+        .print-header,
+        .print-footer {
+            display: none;
+        }
+
+        /* ===== PRINT STYLES (para PDF) ===== */
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .bg-canvas,
+            .grid-overlay,
+            header,
+            footer,
+            .no-print {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .card {
+                background: #fff !important;
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+                padding: 20px !important;
+                border-radius: 8px !important;
+            }
+            .card h2 {
+                color: #1a3a5c !important;
+            }
+            .card h2 i {
+                color: #1a3a5c !important;
+            }
+            table th {
+                color: #1a3a5c !important;
+                background: #f0f0f0 !important;
+            }
+            table td {
+                color: #000 !important;
+                border-bottom: 1px solid #ddd !important;
+            }
+            .stats .stat-item i {
+                color: #1a3a5c !important;
+            }
+            .stats .stat-item strong {
+                color: #000 !important;
+            }
+            .badge-count {
+                background: #1a3a5c !important;
+                color: #fff !important;
+            }
+            .table-wrap {
+                border-color: #ccc !important;
+            }
+            .search-result,
+            .manual-form {
+                display: none !important;
+            }
+            .hero {
+                display: none !important;
+            }
+            .form-row {
+                display: none !important;
+            }
+            .actions-bar {
+                display: none !important;
+            }
+            .manual-toggle {
+                display: none !important;
+            }
+            .remove-btn {
+                display: none !important;
+            }
+            .table-empty {
+                color: #999 !important;
+            }
+            .stats {
+                border-top-color: #ccc !important;
+            }
+            table th:last-child,
+            table td:last-child {
+                display: none !important;
+            }
+            .print-header {
+                display: block !important;
+            }
+            .print-letterhead {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 3px solid #f5c842;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+            .print-letterhead h1 {
+                font-size: 22px;
+                margin: 0;
+                color: #0a1628;
+                font-weight: 700;
+            }
+            .print-letterhead p {
+                margin: 4px 0 0;
+                color: #555;
+                font-size: 14px;
+            }
+            .print-letterhead img {
+                height: 60px;
+                width: auto;
+            }
+            .print-meta {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px 20px;
+                margin-bottom: 20px;
+                background: #f8f5ee;
+                padding: 16px 20px;
+                border-radius: 8px;
+                color: #000;
+            }
+            .print-meta strong {
+                color: #0a1628;
+            }
+            .print-footer {
+                display: flex !important;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px solid #ddd;
+                font-size: 12px;
+                color: #888;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 800px) {
+            header {
+                padding: 12px 18px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .logo-area .logo-text {
+                font-size: 0.95rem;
+            }
+            .header-actions {
+                justify-content: center;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+            .hero .subtitulo {
+                font-size: 0.95rem;
+            }
+            .hero .hero-logo {
+                max-height: 60px;
+            }
+            .card {
+                padding: 20px 16px;
+                border-radius: 20px;
+            }
+            .card h2 {
+                font-size: 1.3rem;
+            }
+            .card h2 .badge {
+                font-size: 0.6rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .form-group {
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .actions-bar {
+                flex-direction: column;
+            }
+            .actions-bar .btn {
+                width: 100%;
+            }
+            .stats {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .toast-container {
+                bottom: 16px;
+                right: 16px;
+                max-width: calc(100% - 32px);
+            }
+            .manual-form .form-row {
+                flex-direction: column;
+            }
+            table {
+                font-size: 0.8rem;
+                min-width: 400px;
+            }
+            table th,
+            table td {
+                padding: 8px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.3rem;
+            }
+            .card {
+                padding: 16px 12px;
+            }
+            .card h2 {
+                font-size: 1.1rem;
+                flex-wrap: wrap;
+            }
+            .btn {
+                font-size: 0.8rem;
+                padding: 8px 16px;
+            }
+            .logo-area .logo-text {
+                font-size: 0.8rem;
+            }
+            .logo-area img {
+                height: 40px;
+            }
+            .hero .hero-logo {
+                max-height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== FONDOS ===== -->
+    <div class="bg-canvas"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="logo-area">
+            <img src="logo-Alcaldía.png" id="logoHeader" alt="Logo Alcaldía" />
+            <div class="logo-text">Alcaldía de <span>Soledad</span></div>
+        </div>
+        <div class="header-actions">
+            <span class="btn-institucional" style="cursor:default;background:transparent;border-color:transparent;">
+                <i class="fas fa-calendar-alt"></i> <span id="headerFecha"></span>
+            </span>
+            <button class="btn-institucional" onclick="resetSystem()">
+                <i class="fas fa-undo-alt"></i> Reiniciar
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+        <img src="logo-Alcaldía.png" alt="Alcaldía de Soledad" class="hero-logo" id="logoHero" />
+        <h1><i class="fas fa-users" style="background:transparent;color:var(--gold);"></i> Control de Asistencia</h1>
+        <p class="subtitulo">Registro de participantes en actividades · Alcaldía Municipal de Soledad</p>
+        <div class="fecha-actual" id="heroFecha"></div>
+    </section>
+
+    <!-- ===== CONTENIDO ===== -->
+    <div class="container" id="appContainer">
+
+        <!-- ===== ENCABEZADO SOLO PARA IMPRESIÓN/PDF ===== -->
+        <div class="print-header" id="printHeader"></div>
+
+        <!-- ===== CARD: DATOS DE LA ACTIVIDAD ===== -->
+        <div class="card no-print">
+            <h2><i class="fas fa-pen-fancy"></i> Nombre de la Actividad</h2>
+            <div class="form-row">
+                <div class="form-group" style="flex:3;">
+                    <label for="meetingTitle"><i class="fas fa-tag"></i> Actividad / Motivo</label>
+                    <input type="text" id="meetingTitle" placeholder="Ej: Mesa de trabajo presupuesto 2026" />
+                </div>
+                <div class="form-group" style="flex:1;min-width:140px;">
+                    <label for="meetingDate"><i class="fas fa-calendar-day"></i> Fecha</label>
+                    <input type="date" id="meetingDate" />
+                </div>
+                <div class="form-group" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" onclick="updateMeetingInfo()" style="width:100%;">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CARD: REGISTRO DE ASISTENCIA ===== -->
+        <div class="card no-print">
+            <h2><i class="fas fa-user-plus"></i> Registrar Asistencia <span class="badge" id="totalBadge">0</span></h2>
+
+            <div class="form-row">
+                <div class="form-group" style="flex:1;">
+                    <label for="cedulaInput"><i class="fas fa-id-card"></i> N° Identidad</label>
+                    <div class="input-icon">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="cedulaInput" placeholder="Digite cédula" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="form-group" style="flex:2;">
+                    <label for="nombreInput"><i class="fas fa-user"></i> Nombre Completo</label>
+                    <input type="text" id="nombreInput" placeholder="Se autocompleta al buscar" readonly />
+                </div>
+                <div class="form-group" style="flex:2;">
+                    <label for="dependenciaInput"><i class="fas fa-building"></i> Dependencia</label>
+                    <input type="text" id="dependenciaInput" placeholder="Se autocompleta al buscar" readonly />
+                </div>
+                <div class="form-group" style="flex:0 0 auto;">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-success" id="btnAgregar" onclick="agregarAsistente()">
+                        <i class="fas fa-check"></i> Agregar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultado de búsqueda -->
+            <div class="search-result" id="searchResult">
+                <i class="fas fa-info-circle"></i>
+                <span id="searchMsg"></span>
+            </div>
+
+            <!-- Botón para agregar manual -->
+            <div class="manual-toggle">
+                <button class="btn btn-secondary btn-sm" onclick="toggleManual()">
+                    <i class="fas fa-plus-circle"></i> Agregar manualmente
+                </button>
+            </div>
+
+            <!-- Formulario manual -->
+            <div class="manual-form" id="manualForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-id-card"></i> N° Identidad</label>
+                        <input type="text" id="manualCedula" placeholder="Cédula" />
+                    </div>
+                    <div class="form-group" style="flex:2;">
+                        <label><i class="fas fa-user"></i> Nombre Completo</label>
+                        <input type="text" id="manualNombre" placeholder="Nombre y apellidos" />
+                    </div>
+                    <div class="form-group" style="flex:2;">
+                        <label><i class="fas fa-building"></i> Dependencia</label>
+                        <input type="text" id="manualDependencia" placeholder="Dependencia" />
+                    </div>
+                    <div class="form-group" style="flex:0 0 auto;">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-success" onclick="agregarManual()">
+                            <i class="fas fa-check"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CARD: LISTA DE ASISTENTES ===== -->
+        <div class="card">
+            <h2><i class="fas fa-clipboard-list"></i> Asistentes Registrados <span class="badge" id="listBadge">0</span></h2>
+
+            <div class="table-wrap" id="tableWrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th>Identidad</th>
+                            <th>Nombre Completo</th>
+                            <th>Dependencia</th>
+                            <th style="width:120px;">Hora</th>
+                            <th style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceBody">
+                        <tr>
+                            <td colspan="6" class="table-empty">
+                                <i class="fas fa-user-slash"></i>
+                                No hay asistentes registrados aún
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-item"><i class="fas fa-users"></i> Total: <strong id="statTotal">0</strong></div>
+                <div class="stat-item"><i class="fas fa-clock"></i> Último registro: <span id="statLast">—</span></div>
+                <div class="stat-item"><i class="fas fa-database"></i> Base de datos: <strong id="statDbSize">0</strong></div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="actions-bar no-print">
+                <button class="btn" onclick="generarPDF()">
+                    <i class="fas fa-file-pdf"></i> Generar PDF
+                </button>
+                <button class="btn btn-secondary" onclick="resetSystem()">
+                    <i class="fas fa-undo-alt"></i> Reiniciar sistema
+                </button>
+                <button class="btn btn-secondary" onclick="exportarExcel()">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
+                </button>
+            </div>
+
+            <!-- Pie solo para impresión/PDF -->
+            <div class="print-footer" id="printFooter"></div>
+        </div>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="logo-footer">
+            <img src="logo-Alcaldía.png" alt="Alcaldía de Soledad" />
+        </div>
+        <p>Alcaldía Municipal de Soledad · Sistema de Asistencia a Actividades</p>
+        <p style="margin-top:4px;font-size:0.7rem;">Datos actualizados según planta de personal</p>
+    </footer>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ================================================================
+        // 0. RUTA DEL LOGO (usa exactamente el mismo nombre/tilde/extensión
+        //    del archivo que subas junto a este HTML)
+        // ================================================================
+        const LOGO_SRC = 'data:image/png;base64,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';
+
+        // ================================================================
+        // 1. BASE DE DATOS (extraída del archivo Excel)
+        // ================================================================
+
+        const dbDataRaw = [
+            // ---- PLANTA CENTRAL ----
+            { cedula: "32731389", nombre: "ACOSTA ALTAMAR ROSMERY", dependencia: "División de Impuestos" },
+            { cedula: "8763509", nombre: "ACOSTA BARRIOS RAFAEL CALIXTO", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1102801752", nombre: "ACOSTA MARQUEZ ZAMIR JAVIER", dependencia: "División de Impuestos" },
+            { cedula: "32865905", nombre: "AFRICANO NAVARRO YEXICA PATRICIA", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "72183913", nombre: "AGRESOT MENDOZA ORLANDO", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32855341", nombre: "ALVAREZ CEDEÑO LOLY LUZ", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "8741566", nombre: "AMARIS RUTHERFORD", dependencia: "013 División Socioeconómica" },
+            { cedula: "32820996", nombre: "ANAYA BARRIOS YENIS", dependencia: "006 Secretaría de Hacienda" },
+            { cedula: "1143121028", nombre: "ANDRADE EGUIS WILMER ALFONSO", dependencia: "División de Impuestos" },
+            { cedula: "72333347", nombre: "ANIBAL SANTANA NESTOR JUNIOR",
+            dependencia: "011 Secretaría de Talento Humano / Secretaria de cultura" },
+            { cedula: "32676741", nombre: "ARENAS CABALLERO MARIBEL ISABEL", dependencia: "008 Plan Salud Pública" },
+            { cedula: "44158989", nombre: "AREVALO HERRERA PAOLA PATRICIA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "1045667000", nombre: "ARRIETA ULLOA LUNA FERNANDA", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "22520356", nombre: "ARTETA RUA ADRIANA MARIA", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "72217968", nombre: "ATENCIO SALAZAR JULIO AGUSTO CESAR", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "44152561", nombre: "AVENDAÑO ROJAS MIREYA ESTHER", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "72216882", nombre: "BALLESTEROS BERRIO CARLOS ALBERTO", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "8721869", nombre: "BALLUT LOZANO REMBERTO", dependencia: "015 Secretaría de Educación" },
+            { cedula: "8743511", nombre: "BARCELO DONADO EDINSON", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "72431045", nombre: "BARCELO MONSALVO JEYSON GABRIEL", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "72231323", nombre: "BARRERA REYES EDISON MANUEL", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1082887819", nombre: "BARRIOS CAMPO DIANA MARCELA", dependencia: "003 Oficina Asesora de Control Interno" },
+            { cedula: "32828196", nombre: "BARRIOS VARGAS MAIELA ESTER", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "44153888", nombre: "BAUTE AREVALO MARIA DEL PILAR", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "1082914852", nombre: "BELTRAN NUÑEZ LINA MARCELA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "72302589", nombre: "BELTRAN TEHERAN ENVER CARLOS", dependencia: "015 Secretaría de Educación" },
+            { cedula: "32670307", nombre: "BERDUGO ALCALA LUCINA ESTHER", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1042444114", nombre: "BERMUDEZ BELEÑO MERY CARMEN", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "32823970", nombre: "BERNAL AMAYA MARIELA ESTHER", dependencia: "005 División de Presupuesto" },
+            { cedula: "8712196", nombre: "BOLAÑO ANGULO RAMIRO EDUARDO", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "36718657", nombre: "BOLAÑO GONZALEZ SORAYDA MARIA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "22485470", nombre: "BOLIVAR CERA DORYS ESTHER", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1143454049", nombre: "BORELLY ESCALANTE SARAI MILENA", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "72219072", nombre: "BOSSIO SERGE ANTONIO RAFAEL",
+            dependencia: "011 Secretaría de Talento Humano / Secretaria de gestion social" },
+            { cedula: "1129525918", nombre: "BUSTAMANTE FLOREZ KARINA", dependencia: "División de Impuestos" },
+            { cedula: "22438964", nombre: "CABALLERO CABALLERO ROSA DEL AMPARO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "55247193", nombre: "CABARCAS MARIANO YOLI CATERINE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72041610", nombre: "CABRALES DAZA OLGIER DE JESUS", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72233482", nombre: "CABRERA GRUBERT EDUAR IVAN", dependencia: "División de Impuestos" },
+            { cedula: "72205747", nombre: "CACERES BENDECK CARLOS", dependencia: "División de Impuestos" },
+            { cedula: "1129520187", nombre: "CAMPO COLINA LEIDYS DIANA", dependencia: "Auxiliar administrativo codigo 407 grado 01" },
+            { cedula: "55308895", nombre: "CAMPO ESPINOZA YURANY ESTHER", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "32747683", nombre: "CAMPO MARTINEZ CLAUDIA ESTHER", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32867725", nombre: "CAMPO RODRIGUEZ LUXORA IBETH", dependencia: "División de Impuestos" },
+            { cedula: "32692017", nombre: "CANCHILA TARRIFA RUTH", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32870428", nombre: "CANTILLO BADILLO MILEIDIS", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "32863135", nombre: "CANTILLO BERMUDEZ SANDRA PATRICIA",
+            dependencia: "011 Secretaría de Talento Humano / Secretaria salud, oficina juridica" },
+            { cedula: "1129571224", nombre: "CANTILLO SUAREZ CHRISTIAN CAMILO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32825630", nombre: "CAPDEVILLA CARABALLO CECILIA DEL CARMEN", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32866468", nombre: "CARABALLO MEDELLIN AURA ELENA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72203809", nombre: "CARDENAS MARTINEZ LIBARDO AUGUSTO", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "55305219", nombre: "CARDINALE HERRERA DORLY GREY", dependencia: "División de Impuestos" },
+            { cedula: "32812189", nombre: "CARRILLO VALEGA DORIS ESTHER", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "36591718", nombre: "CARRILLO YEPES MARELVIS DE JESUS", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "72280139", nombre: "CARVAJAL VILLARREAL FERNANDO", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "22647742", nombre: "CASSIANI AVILA OSIRIS PATRICIA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "32704346", nombre: "CASTRO ANTEQUERA LINDA MONICA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8757865", nombre: "CASTRO BARRIOS HUGO DARIO", dependencia: "016 Tesorería General" },
+            { cedula: "22493086", nombre: "CASTRO CORTINA MARELVIS LUZ", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32875432", nombre: "CASTRO DE LA HOZ NADIA LUZ", dependencia: "División de Impuestos" },
+            { cedula: "22492222", nombre: "CASTRO GUZMAN LUZ MARINA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "22642515", nombre: "CASTRO LOPEZ NOHEMI ESPERANZA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1098643039", nombre: "CASTRO ORELLANO EMELIS FERNANDA", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "32732886", nombre: "CASTRO PARDO TERESA DE JESUS", dependencia: "002 Oficina Asesora Jurídica" },
+            { cedula: "72239282", nombre: "CEPEDA ANAYA PEDRO ANTONIO", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "32861763", nombre: "CERA ZULUAGA DARLIS DEL SOCORRO", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "1043015641", nombre: "CERVANTES CASTRO STEFANNY PAOLA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "44154163", nombre: "CERVANTES GONZALEZ YESENIS MERCEDES", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1042445376", nombre: "CERVANTES MENDIVIL INDIRA DAYANA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1001823508", nombre: "CHAMORRO MERCHAN JUAN DAVID", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "8753188", nombre: "CHARRIS GUTIERREZ GUILLERMO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "22650242", nombre: "CHARRIS SALAZAR ROSSITTI", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72340928", nombre: "CHARRIS SANCHEZ MAURICIO", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "1140814846", nombre: "CLAVIJO POVEA ORLANDO JOSE", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "1042430460", nombre: "COLON JULIO JENNYFER", dependencia: "015 Secretaría de Educación" },
+            { cedula: "32663338", nombre: "CORONADO ESCORCIA DUBYS ESTHER", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "41909250", nombre: "CORREA CASTRO MAGNOLIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "55303081", nombre: "CORREA GALLARDO CAROLINA DEL CARMEN", dependencia: "015 Secretaría de Educación" },
+            { cedula: "1042429138", nombre: "CORREA MONTERO EYLEEN DAYAN", dependencia: "008 Plan Salud Pública" },
+            { cedula: "49796525", nombre: "COTES HERNANDEZ KELLYNET", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8765247", nombre: "CUADRO MORILLO REINALDO", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "1143130520", nombre: "DAVILA HOYOS ALEXANDRA PATRICIA", dependencia: "División de Impuestos" },
+            { cedula: "72309402", nombre: "DAZA URINA ALVARO JOSE", dependencia: "091 Secretaría de Control Interno Disciplinario" },
+            { cedula: "8758480", nombre: "DE LA HOZ LLANOS LUIS CARLOS", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32622617", nombre: "DE LA HOZ SARMIENTO MARIA EUSEBIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1048274111", nombre: "DE LA HOZ TUIRAN MILY YOCELYN", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "1001872785", nombre: "DE LA ROSA CERVANTES LUIS ARMANDO",
+            dependencia: "011 Secretaría de Talento Humano / biblioteca municipal" },
+            { cedula: "72201568", nombre: "DE LA TORRE OÑORO ROBERTO CARLOS", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "22691567", nombre: "DE LAS SALAS BACA YOMAIRA DEL CARMEN", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "1140840470", nombre: "DIAZ BORRE ALBERTO ENRIQUE", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "39088020", nombre: "DIAZ FERREIRA YADIRA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32905613", nombre: "DITTA NIÑO KAREN JESSICA", dependencia: "002 Oficina Asesora Jurídica" },
+            { cedula: "22618959", nombre: "DONADO ARRAUT MILENA PATRICIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8774090", nombre: "DONADO COMAS OSVALDO ANTONIO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32824956", nombre: "DONADO MENDEZ CARMEN ROSA", dependencia: "009 División de Contabilidad" },
+            { cedula: "8774748", nombre: "DONADO OROZCO ALEXIS RAFAEL", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8779472", nombre: "DONADO PARODI GUILLERMO", dependencia: "División de Impuestos" },
+            { cedula: "32877335", nombre: "DONADO PORRAS JOSEFA CECILIA", dependencia: "016 Tesorería General" },
+            { cedula: "1001915647", nombre: "DURAN AYALA LEIDY PAOLA", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "12594205", nombre: "ELIAS ALFONSO SAUMETH GIL", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1048324320", nombre: "GUERRA CERVANTES EMMANUEL ELIAS", dependencia: "División de Impuestos" },
+            { cedula: "32651989", nombre: "ESCALANTE DE LA BARRERA PIEDAD MARGARITA", dependencia: "015 Secretaría de Educación" },
+            { cedula: "32862769", nombre: "ESCALANTE IBAÑEZ SARAY MERCEDES", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "1234889686", nombre: "ESCORCIA CONTRERAS VALENTINA", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "8783311", nombre: "ESPINOSA PEREZ JHONNIER ENRIQUE", dependencia: "015 Secretaría de Educación" },
+            { cedula: "8768847", nombre: "FABREGAS SOLANO DARIEN DE JESUS", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72333332", nombre: "FERNANDEZ TORNE HUGO RAFAEL", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32826322", nombre: "FERRER PAJARO FABIOLA MERCEDES", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "32827017", nombre: "FONSECA CELIN MARTHA LUZ",
+            dependencia: "011 Secretaría de Talento Humano / Secretaría de Gobierno / archivo primer piso" },
+            { cedula: "32819470", nombre: "FONTALVO ACUÑA DENIS MARIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8496935", nombre: "FONTALVO POLO RUBEN ANTONIO", dependencia: "091 Secretaría de Control Interno Disciplinario" },
+            { cedula: "72136798", nombre: "FORERO HERRERA FELIX ALBERTO", dependencia: "003 Oficina Asesora de Control Interno" },
+            { cedula: "1143117251", nombre: "FRANCO CAÑAS MARILEIKIS DEL CARMEN", dependencia: "425 Secretario Ejecutivo" },
+            { cedula: "85471598", nombre: "FUENTES GARCES LUIS CARLOS", dependencia: "015 Secretaría de Educación" },
+            { cedula: "77194941", nombre: "GALINDO GONZALEZ JOSE CARLOS", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "1073824552", nombre: "GALLEGO DORIA LUIS ANGEL", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "19601426", nombre: "GAMEZ LOBO ABEL SEGUNDO", dependencia: "014 Secretaría General" },
+            { cedula: "8756276", nombre: "GARCES PALLARES JESUS ANTONIO",
+            dependencia: "011 Secretaría de Talento Humano / jardines y exteriores palacio municipal" },
+            { cedula: "32851425", nombre: "GARCIA LLINAS MARIA JESUS", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "1042999992", nombre: "GARCIA VIZCAINO EDILBERTO JOSE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "26911348", nombre: "GARIZABALO MONTERROSA ISABEL MARIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "18777403", nombre: "GOMEZ BLANCO OMAR GREGORIO", dependencia: "015 Secretaría de Educación" },
+            { cedula: "72247816", nombre: "GONZALEZ BAQUERO MARLON LEONARDO", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "8779265", nombre: "GONZALEZ VARGAS HAROLD WILSON", dependencia: "011 Secretaría de Talento Humano / oficina de impuestos" },
+            { cedula: "9136015", nombre: "GORDON ATENCIO HENRY ESEQUIEL", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "8777538", nombre: "GUERRERO CORREA HUMBERTO LUIS", dependencia: "014 Secretaría General" },
+            { cedula: "1042422404", nombre: "GUTIERREZ ESCORCIA EMILIA ROSA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "8761788", nombre: "GUTIERREZ PERALTA GUSTAVO ENRIQUE", dependencia: "011 Secretaría de Talento Humano / salon primer piso" },
+            { cedula: "72434367", nombre: "GUZMAN OYOLA JORGE ELIECER", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "22640928", nombre: "HEREIRA CASTILLO YESENIA ESTER", dependencia: "091 Secretaría de Control Interno Disciplinario" },
+            { cedula: "1002211605", nombre: "HERNANDEZ CARRILLO MARIA JOSE", dependencia: "009 División de Contabilidad" },
+            { cedula: "42270754", nombre: "HERNANDEZ VERGARA JULIA SOFIA", dependencia: "009 División de Contabilidad" },
+            { cedula: "22732441", nombre: "HERRERA ESPAÑA CAROLINA FADITH", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "55241426", nombre: "HERRERA INSIGNARES DINA LUZ", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "92098143", nombre: "HERRERA RICARDO EWIN", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "8757054", nombre: "HORTA CASTRO NEYER DE JESUS", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "25890002", nombre: "HOYOS BABILONIA KATIA LUZ", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "22694409", nombre: "HOYOS CARO YOLANDA ELINA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "44161048", nombre: "IBARRA CASTRO ZULEIMA PATRICIA", dependencia: "016 Tesorería General" },
+            { cedula: "32817059", nombre: "IGLESIAS VILORIA LIDA DOLORES", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72149937", nombre: "JACOME CAÑARETE EDUARDO MARTIN", dependencia: "División de Impuestos" },
+            { cedula: "44159249", nombre: "JALLER NARVAEZ MARIA DEL ROSARIO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72256286", nombre: "JIMENEZ ROMERO JOSE GREGORIO", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "72240398", nombre: "JIMENEZ SANCHEZ WILMER RAFAEL", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "44160476", nombre: "JINETE FABREGAS DIANA CAROLINA", dependencia: "014 Secretaría General" },
+            { cedula: "32828488", nombre: "JURADO ZABALETA ZAHEIRA LEONOR", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "72432385", nombre: "JUSQUINI ROMERO FARID", dependencia: "003 Oficina Asesora de Control Interno" },
+            { cedula: "32814299", nombre: "LAFAURIE CASTILLO EDUVIGIS YERITZA", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "1047340162", nombre: "LARA ORTIZ DANIELA MARCELA", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "22634063", nombre: "LECHUGA MARTINEZ PATRICIA MILENA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "84077899", nombre: "LEDEZMA LOPEZ CARMELO JOSE", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "57305197", nombre: "LEGRO YANCY BLANCA MATILDE", dependencia: "División de Impuestos" },
+            { cedula: "33106857", nombre: "LEONES GARCIA BUENAVENTURA", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "32608844", nombre: "LOPEZ GONZALEZ MARY LUZ", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "3913072", nombre: "LOPEZ SALCEDO RANFER JOSE", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1075233740", nombre: "LOSADA LIEVANO GERMAN ANDRES", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1140844733", nombre: "LOZANO LICONA CRISTINA ISABEL", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "1043843110", nombre: "MARENCO RODRIGUEZ SANDRA MARCELA", dependencia: "006 Secretaría de Hacienda" },
+            { cedula: "1045686236", nombre: "MARIN MEDINA KAREN MARGARITA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1047397223", nombre: "MARRUGO PEREZ JEISON", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72268302", nombre: "MARTINEZ BELTRAN ENRIQUE HERNAN", dependencia: "015 Secretaría de Educación" },
+            { cedula: "78692868", nombre: "MARTINEZ CONDE RUGERO RAMON", dependencia: "008 Plan Salud Pública" },
+            { cedula: "44152035", nombre: "MARTINEZ GUTIERREZ SUGEY ESTHER", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "8761744", nombre: "MARTINEZ HERNANDEZ JULIO CESAR", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1143447911", nombre: "MEDINA ARAUJO STEFFANY DAYANIS", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "44158102", nombre: "MEJIA DIAZ SINDY VANESSA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "49607800", nombre: "MEJIA LAITANO ELVIRA ELENA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "9020486", nombre: "MENDEZ GARCIA RICARDO", dependencia: "011 Secretaría de Talento Humano / Centro regional de victimas" },
+            { cedula: "32889364", nombre: "MENDOZA MARIMON SANDRA MILENA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "49605869", nombre: "MEZA ACOSTA LEDYS CAROLINA", dependencia: "009 División de Contabilidad" },
+            { cedula: "22693391", nombre: "MIER MURILLO YESID DE LAS MERCEDES", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "22431581", nombre: "MILLAN HERNANDEZ CARMEN EUDOXIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8762135", nombre: "MIRANDA BARRIOS FELIX MARIA", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "39144020", nombre: "MONSALVO RUDAS KENETH LUBIAN", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "22694057", nombre: "MONTERO BOVEA LECTALIDE SOFIA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "64570502", nombre: "MONTERROZA SALGUEDO DIANA SOFIA", dependencia: "División de Impuestos" },
+            { cedula: "1066173754", nombre: "MONTIEL ORTEGA ORLANDO RAFAEL", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "32828994", nombre: "MONTUFAR JIMENEZ NELLY MERCEDES", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1129511528", nombre: "MORA MONTESINO MARLON JOSE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1140847648", nombre: "MORA VELA LUIS CARLOS", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "22693794", nombre: "MORALES CARRILLO MYRIAM", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "19789002", nombre: "MORENO BALLESTEROS ALEXI MANUEL", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "26203987", nombre: "MOSQUERA PEREIRA AURIDIS DEL CARMEN", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "1045668591", nombre: "MUNERA TORRES MAIRA ALEJANDRA", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "22585477", nombre: "MUÑIZ QUINTERO KAREN LINOSCA", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "1143158698", nombre: "MUÑOZ VANS TRAHLEN JEFFERSON ANDRES", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "72005333", nombre: "NIEBLES LOPEZ ALEXANDER DIEGO", dependencia: "091 Secretaría de Control Interno Disciplinario" },
+            { cedula: "22460728", nombre: "OCAMPO BARRIOS YESENIA MARGARITA", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1048275384", nombre: "OCHOA MIRANDA DAVID ANDRES", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "72286897", nombre: "OJEDA CORTES JAIR ALONSO",
+            dependencia: "011 Secretaría de Talento Humano / comisaria 1RA - inspeccion 3" },
+            { cedula: "72139742", nombre: "ORDOÑEZ REALES TEDDY RAFAEL", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "8674427", nombre: "OROZCO ARDILA CESAR AUGUSTO", dependencia: "053 Secretaría de Deporte" },
+            { cedula: "8764916", nombre: "OROZCO BARRIOS NAPOLEON JOSE", dependencia: "017 Secretaría de Obras Publicas" },
+            { cedula: "32822620", nombre: "OROZCO MUZA ELIZABETH CECILIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "33109747", nombre: "ORTEGA GUZMAN MILENA", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "72263700", nombre: "ORTIZ JAIMES RAFAEL ALEXANDER", dependencia: "091 Secretaría de Control Interno Disciplinario" },
+            { cedula: "34948043", nombre: "OTERO ALVAREZ NAYIBES DEL CRISTO", dependencia: "003 Oficina Asesora de Control Interno" },
+            { cedula: "22690926", nombre: "OTERO FONTALVO HETIBEL", dependencia: "008 Plan Salud Pública" },
+            { cedula: "22693939", nombre: "OVALLE LEYVA NIVIA CECILIA",
+            dependencia: "011 Secretaría de Talento Humano / INS 4˚,8˚,10˚ y comisaria 3" },
+            { cedula: "98639127", nombre: "PABON RESTREPO LUIS FERNANDO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "57302793", nombre: "PABÓN SANCHEZ MARIA CONCEPCIÓN", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "22691644", nombre: "PACHECO CERA EVETH MATILDE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32861227", nombre: "PACHECO DE LA VICTORIA ANA ROSA", dependencia: "013 División Socioeconómica" },
+            { cedula: "32696693", nombre: "PAEZ PARDO MONICA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "32641708", nombre: "PALACIN LEIVA OLGA LUCIA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32828228", nombre: "PALLARES MIRABAL ALEXY", dependencia: "División de Impuestos" },
+            { cedula: "72433167", nombre: "PALMA ROMERO IVAN JOSE", dependencia: "090 Dpto. Administrativo de la competitividad" },
+            { cedula: "1050948206", nombre: "PARDO DIAZ ROBERNY JOSÉ", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "73594675", nombre: "PARDO RAMOS BERNARDO ENRIQUE", dependencia: "002 Oficina Asesora Jurídica" },
+            { cedula: "73232569", nombre: "PARRA GUZMAN JORGE MARIO", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "22524563", nombre: "PEÑA CASTRO MAYERLYS DEL ROSARIO", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "8765331", nombre: "PEÑA CERA CARLOS MARTIN", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "22504680", nombre: "PEÑA DE LA CRUZ BRENCY TATIANA", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "8774062", nombre: "PEREZ BARBA DAVID ALBERTO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32816445", nombre: "PEREZ CASTILLO MARELBIS JOSE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72185354", nombre: "PEREZ DE ARCOS EDUAR JOSE", dependencia: "015 Secretaría de Educación" },
+            { cedula: "45439367", nombre: "PEREZ YEPES MARTHA CECILIA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "1081799915", nombre: "PIMIENTA ANDRADES PAULA ANDREA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32784663", nombre: "POLO MARTINEZ IRIS MARCELA", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "8732672", nombre: "PULIDO ALEMAN HECTOR", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "22532124", nombre: "RAMBAO CERA CLARA LUZ", dependencia: "002 Oficina Asesora Jurídica" },
+            { cedula: "32753059", nombre: "RAMIREZ DIAZ EMPERATRIZ", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1042426937", nombre: "RAMOS MARTINEZ NIDIA ESTHER", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1051654391", nombre: "RAMOS ROMERO ALEJANDRA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "32875481", nombre: "RAMOS VEGA MIRTHA MERCEDES", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "71596093", nombre: "RENDON HERNANDEZ JOHN JAIRO", dependencia: "049 División Unidad de Asistencia Técnica - UMATA" },
+            { cedula: "1043587225", nombre: "REYES CABRERA CAMILO RAFAEL", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "22742497", nombre: "REYES DOMINGUEZ LILY JOHANNA", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "32609510", nombre: "RIOS MARRIAGA ANA ROSA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "3738260", nombre: "RIPOLL GOENAGA ORLANDO SEGUNDO", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "23114583", nombre: "RIPOLL PACHECO CRISTINA ISABEL", dependencia: "090 Dpto. Administrativo de la Competitividad" },
+            { cedula: "22668425", nombre: "RIVERA SALAZAR MIRIAN ISABEL", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1042445142", nombre: "RIVERA SANTANA KATHERINE MARIA", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8716885", nombre: "RIVERA SUAREZ FABIO", dependencia: "011 Secretaría de Talento Humano / apoyo, mantenimiento" },
+            { cedula: "9690423", nombre: "RIZO GORDILLO VICTOR", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "43147730", nombre: "ROBLEDO ROMAÑA RULDYS", dependencia: "División de Impuestos" },
+            { cedula: "32815343", nombre: "ROBLES BERMUDEZ SARA BELEN", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "32819751", nombre: "ROBLES PACHECO CARMEN DE JESUS", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1043650762", nombre: "RODRIGUEZ GOMEZ ADOLFO RAFAEL", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "8539903", nombre: "RODRIGUEZ RIVERA JOSE LUIS", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "1041692235", nombre: "RODRIGUEZ SARMIENTO MARIA CAMILA", dependencia: "División de Impuestos" },
+            { cedula: "22534308", nombre: "ROJANO LEAL MILENA PATRICIA", dependencia: "011 Secretaría de Talento Humano / inspeccion 9˚" },
+            { cedula: "32853231", nombre: "ROJANO ROCA LISSET DEL CARMEN", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "52930705", nombre: "ROJAS PEDREROS DIANA CONSTANZA", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "8765917", nombre: "ROJAS RIVERA EDUARDO ABDON", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "32771302", nombre: "ROMERO GARCIA MERIDA CARLOTA", dependencia: "011 Secretaría de Talento Humano / secretaria general" },
+            { cedula: "1129572316", nombre: "ROMERO SOCARRAS CARLOS ORLANDO", dependencia: "015 Secretaría de Educación" },
+            { cedula: "1046692718", nombre: "ROMERO TOBINSON THAYRA", dependencia: "015 Secretaría de Educación" },
+            { cedula: "8540466", nombre: "ROSALES DOMINGUEZ EDGARDO MARIO", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "1140865914", nombre: "RUBIANO RODRIGUEZ CINDY LORENA", dependencia: "015 Secretaría de Educación" },
+            { cedula: "1039454029", nombre: "RUIZ BEGAMBRE RUBEN DARIO", dependencia: "053 Secretaría de Deporte" },
+            { cedula: "8720498", nombre: "RUIZ MARTINEZ ARMANDO", dependencia: "013 División Socioeconómica" },
+            { cedula: "1065588653", nombre: "RUIZ PEREZ HAROLD", dependencia: "006 Secretaría de Hacienda" },
+            { cedula: "8764545", nombre: "MARTINEZ BARCELO CARLOS MODESTO", dependencia: "053 Secretaría de Deporte" },
+            { cedula: "32825666", nombre: "RUIZ SUAREZ LUZ ESTELA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72312777", nombre: "SALAS MALDONADO RAMON EMILIO", dependencia: "005 División de Presupuesto" },
+            { cedula: "1012331261", nombre: "SOCHA CUITIVA JULIAN CAMILO", dependencia: "053 Secretaría de Deporte" },
+            { cedula: "73189549", nombre: "SALAS SALAS WILLIAM ALBERTO", dependencia: "008 Plan Salud Pública" },
+            { cedula: "55308364", nombre: "SALAZAR DE LA HOZ GISEEL ISABEL", dependencia: "008 Plan Salud Pública" },
+            { cedula: "22657684", nombre: "SAN MARTIN LOPEZ SANDRA MILENA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "8769487", nombre: "SANDOVAL ALVARINO JUAN FRANCISCO", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "44151252", nombre: "SANDOVAL IBAÑEZ ALCIRA PAOLA", dependencia: "001 Despacho del Alcalde" },
+            { cedula: "72164724", nombre: "SANJUANELO CARBONELL ALBERTO CESAR", dependencia: "009 División de Contabilidad" },
+            { cedula: "1044423491", nombre: "SANTANDER NEIRA GLORIA KARINA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "32758873", nombre: "SANTIAGO PACHECO SANDRA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "8697568", nombre: "SARMIENTO CARO JESUS MARIA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "32823810", nombre: "SAURI ESCORCIA NELCY ESTHER", dependencia: "011 Secretaría de Talento Humano / Secretaria de Deporte" },
+            { cedula: "32817671", nombre: "SEGOVIA NIETO MONICA DEL SOCORRO",
+            dependencia: "011 Secretaría de Talento Humano / secretaria de hacienda, contabilidad, tesoreria" },
+            { cedula: "8762731", nombre: "SERRANO CUELLO DIEGO RAFAEL", dependencia: "008 Plan Salud Pública" },
+            { cedula: "22493512", nombre: "SIERRA AGUILAR MARGARITA CECILIA", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "8756823", nombre: "SILVERA FONNEGRA ALDO JOSE", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1140817744", nombre: "SIMANCA HERRERA CARLOS EDUARDO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "22646712", nombre: "SOLANO MORENO NINI JOHANNA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1048204379", nombre: "SOTO PEREZ ISMAEL JOSE", dependencia: "002 Oficina Asesora Jurídica" },
+            { cedula: "72000601", nombre: "SUAREZ CABALLERO ALEXIS JAVIER", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "45548166", nombre: "SUAREZ MAY EVA REGINA", dependencia: "División de Impuestos" },
+            { cedula: "44159016", nombre: "TINOCO NIEBLES JENNIFER MARIA", dependencia: "015 Secretaría de Educación" },
+            { cedula: "55230944", nombre: "TORREGROSA FONTALVO JENIFFER", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "32730076", nombre: "TORRES DE LA HOZ LORENA", dependencia: "001 Despacho del alcalde" },
+            { cedula: "8753563", nombre: "TORRES ORTIZ OMAR RICARDO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "72223063", nombre: "TORRES TORRES IVAN ARTURO", dependencia: "050 Secretaría de Gobierno S.G.P." },
+            { cedula: "72310940", nombre: "TORRES VASQUEZ GUSTAVO", dependencia: "023 Secretaría de Cultura" },
+            { cedula: "23214880", nombre: "TOSCANO CABARCAS MARIA BERNARDA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1042433400", nombre: "UCROS FABREGAS JAVIER JAVIER", dependencia: "011 Secretaría de Talento Humano" },
+            { cedula: "44161091", nombre: "UCROS MONTERO PAOLA", dependencia: "006 Secretaría de Hacienda" },
+            { cedula: "49732864", nombre: "URBINA BERMUDEZ GLORIA BEATRIZ", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "98392169", nombre: "VALENCIA MUÑOZ CARLOS ALBERTO", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "1082935813", nombre: "VASQUEZ CUZA MARIA ALEJANDRA", dependencia: "007 Secretaría Local de Salud" },
+            { cedula: "1140854992", nombre: "VELANDIA GUERRERO YEISON JAIDER", dependencia: "004 Secretaría de Gobierno" },
+            { cedula: "8603091", nombre: "VILLA CHARRIS JHAN JAIME", dependencia: "División de Impuestos" },
+            { cedula: "32655442", nombre: "VILLA ESTARITA NELCY ESTHER", dependencia: "014 Secretaría General" },
+            { cedula: "1083572314", nombre: "VILLA MERCADO JUAN JOSE", dependencia: "012 Secretaría de Planeación" },
+            { cedula: "50915744", nombre: "VILLERO MERCADO SALLY MILENA", dependencia: "008 Plan Salud Pública" },
+            { cedula: "72140513", nombre: "VISBAL NUÑEZ LUIS ALBERTO", dependencia: "018 Secretaría de Gestion Social" },
+            { cedula: "7920395", nombre: "ZAMORA CASTRO NELSON ALBEIRO", dependencia: "015 Secretaría de Educación" },
+
+            // ---- PLANTA EDUCACION ----
+            { cedula: "22703472", nombre: "ABDALA GALLARDO IRINA ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8757028", nombre: "ACOST E LA VICTORIA JORGE LUIS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8750269", nombre: "ALBA CARRILLO DIONISIO DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32866370", nombre: "ALBA CERVANTES INGRID DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32673177", nombre: "ALVAREZ QUIROZ MARBEL ESTHER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32867710", nombre: "ALVAREZ SALCEDO FLOR MARIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72145857", nombre: "ANAYA FRANCO NAID ANTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1001887285", nombre: "ARRAUT NAVARRO ANDRES ALBERTO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8682818", nombre: "ARROYO PERALTA SALVADOR ANTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1129583967", nombre: "ARTEAGA BALLUT PEDRO LUIS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72193163", nombre: "ARTETA BOLIVAR EDGARDO JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32876036", nombre: "BACA ORTIZ BETTHY ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72428472", nombre: "BARRAZA OSORIO ENRIQUE ALBERTO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8790543", nombre: "BETANCOURT OLMOS AUGUSTO SALVADOR", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72213914", nombre: "BOCANEGRA YEPES JORGE DIOMEDES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8779192", nombre: "BOHORQUEZ FERREIRA WILDERSON ARCANGEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32811590", nombre: "BOVEA MARGARITA FREYLE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1001871810", nombre: "CABARCAS ATENCIA JULIETH TATIANA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72180508", nombre: "CABARCAS SAN MARTIN JORGE LUIS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32812153", nombre: "CACERES DE ALBA MARITZA MERCEDES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32583886", nombre: "CAICEDO PUPO YENIFER PAOLA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32790920", nombre: "CAMACHO ROJAS MARTHA ELENA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22580918", nombre: "CAMEN CORDOBA VASQUEZ SILENA DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22534668", nombre: "CAMPO ENEDYS SALAZAR", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8566680", nombre: "CANTILLO MONTERO LUIS CARLOS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32816786", nombre: "CARMEN CARRILLO CERVANTES OMAIRA DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32861993", nombre: "CARMEN SUAREZ MONTERO MILAGRO DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32823357", nombre: "CASTRILLON MORALES CAREN CECILIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1043024171", nombre: "CASTRO VILLAFAÑE CARMEN ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042429627", nombre: "CERVANTES HIGUITA WENDY MELISSA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22551358", nombre: "COBOS DE LA HOZ NELBYS ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72434887", nombre: "CORREA RICAURTE GERSON GEOVANY", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8760678", nombre: "DE ALBA ROA ANGEL MODESTO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8753469", nombre: "DE ALBA VALDELAMAR JAIRO ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32826498", nombre: "DE LA HOZ ARCON MARINA ESTHER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "3736158", nombre: "DE LA HOZ CANTILLO HUMBERTO JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22643875", nombre: "DE LA HOZ MENDOZA ROSA ELENA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8767242", nombre: "DE LA HOZ OSORIO ALFONSO JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32692623", nombre: "DE LA HOZ YEPES IBETH ROCIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32733295", nombre: "DE LA HOZ YEPES IBETH ROCIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8734270", nombre: "DELGADO LLERENA FRANCISCO JESUS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "3951841", nombre: "DIAZ GIRALDO TOMAS YECITH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8756858", nombre: "DIOS MIRANDA FRIA JUAN DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8754552", nombre: "DOMINGUEZ DONADO EDGAR PAUL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72434481", nombre: "DOMINGUEZ OROZCO CARLOS ANDRES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32861377", nombre: "DONADO PARODY OLGA LUCIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1143466881", nombre: "ESCALANTE GOMEZ ALEX ADRIAN", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72434638", nombre: "ESCORCIA AVENDAÑO ERIK ELIAS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8761486", nombre: "ESMERAL CARBONEL SILVIO JESUS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22635291", nombre: "ESTRADA ENITH ARIZA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8774336", nombre: "FERRER PAJARO LEOPOLDO MANUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44160557", nombre: "FERRER PEREZ JOSLYN JACKLIN", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8724704", nombre: "FONTALVO CARDENAS MIGUEL ANTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8768440", nombre: "FONTALVO OYOLA ROQUE JACINTO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44152489", nombre: "FONTALVO RODRIGUEZ KARINA MILAGROS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22544756", nombre: "FRUTO CHARRIS ZENITH MARIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8787533", nombre: "GALLO MANOTAS JUAN CARLOS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72431695", nombre: "GARCIA SOBRINO ENRIQUE JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8648008", nombre: "GOMEZ ARIZA JORGE MARIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44192163", nombre: "GOMEZ COMAS LINDA MARGARITA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8682525", nombre: "GOMEZ COTES WILSON JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1043125257", nombre: "GOMEZ RODRIGUEZ MARIA CAMILA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32707406", nombre: "GOMEZ VERGARA MARIA EVETT", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32867152", nombre: "GONZALEZ BRENYS MARIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "3771120", nombre: "GONZALEZ FERMIN CASTRO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32683454", nombre: "GUERRERO SANCHEZ DUBYS MARIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72261933", nombre: "HERNANDEZ POLO DEIVIS JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "34994068", nombre: "HERRERA VIVIANA HERNANDEZ", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44159882", nombre: "HIGUITA ZARACHE CECILIA ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8769439", nombre: "IBARRA HOYOS WILLIAN MANUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042461902", nombre: "IGLESIAS ESCALANTE NICOLL PAOLA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "39059531", nombre: "JESUS BARRIOS CHARRIZ MAILEN DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8756175", nombre: "JESUS CERVANTES CASTILLO JOSE DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32815469", nombre: "JESUS MORENO DE ALBA JUANA DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042443638", nombre: "JESUS OYUELO JURADO SEBASTIAN DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32821199", nombre: "JESUS POVEA LAFAURIE NUVIA DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22530257", nombre: "JESUS VIZCAINO MARCHENA LIRIA DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32813447", nombre: "JIMENEZ PORRAS ZORAIDA ESTER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22532746", nombre: "JURADO ZABALETA ANLLYNEIS ELVIRA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72133532", nombre: "KING WILMER CUELLO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8774764", nombre: "LA HOZ POLO RAIMUNDO DE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72180918", nombre: "LAFAURIE PANTOJA MAURICIO RAFAEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1140853875", nombre: "LAGAREZ NAVAS MAIRA ALEJANDRA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "26723444", nombre: "LAITANO DE RODRIGUEZ ELVIRA ROSA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72301945", nombre: "LARA ZARATE RAFAEL ANGEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22506172", nombre: "LLANOS CAEZ OSMANY CECILIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32825470", nombre: "LOBO MARTINEZ LUZ MARINA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "41898856", nombre: "LONDOÑO ARIZA GLORIA INES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "59312475", nombre: "LOPEZ CONTRERAS MAYTHE MILENA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32763860", nombre: "LOPEZ RADA CESLEE ODETH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "12594474", nombre: "LUNA ORTEGA EFRED DAVID", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042434106", nombre: "MALDONADO DE MOYA GERSON JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72153489", nombre: "MALDONADO HIGIRIO RAFAEL NTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8781410", nombre: "MANGA BRAVO ALEXIS ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44159203", nombre: "MANGA MEYER MILEYDI YANETH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72429871", nombre: "MANJAREZ AREVALO EDGAR ALFONZO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32754034", nombre: "MANJARRES CHAVEZ AMADA ROSA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1043116731", nombre: "MANOTAS RUA JESUS ANDRES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72233991", nombre: "MARMOL VALENCIA JUAN CARLOS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72340661", nombre: "MARQUEZ MARTINEZ DONALDO RAFAEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1041894144", nombre: "MARTINE CARRANZA CRISTIAN ANDRES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8773752", nombre: "MARTINEZ OSORIO ROBERTO ANTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1082849348", nombre: "MARTINEZ PEREZ JONATHAN EDWARD", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1045685677", nombre: "MARTINEZ RINCON GUSTAVO ADOLFO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44155235", nombre: "MARTINEZ SANDOVAL RUBY MARIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22689526", nombre: "MARTINZ ORTIZ MARTHA SOFIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32793996", nombre: "MARTZA GOMEZ YURAS LILIANA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "24318566", nombre: "MAYORGA QUINTERO AURA MARINA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1043005728", nombre: "MEDINA DE ALBA LUIS JAVIER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32798582", nombre: "MEDINA HERRERA LICETH ELENA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44157000", nombre: "MENDOZA MARIN VANESSA EDITH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "3718808", nombre: "MENDOZA ORTIZ JULIO NICOLAS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1044213324", nombre: "MERCADO REBOLLEDO LAURA DANIELA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32871144", nombre: "MERIÑO GARIZABALO ARACELLI JUDITH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1140844127", nombre: "MEZA OSORIO FRANKLIN JUNIOR", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22647703", nombre: "MIOSOTIS BARRAZA RAMBAO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32776267", nombre: "MOLINA DE AVILA MARY LUZ", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32655102", nombre: "MONTALVO LUPE RECIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8781957", nombre: "NAVARRO CARRILLO ALBERTO MARIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8777120", nombre: "NAVARRO WILKINSON NAVARRO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042433908", nombre: "NIEBLES CORREA ORNELLA JUDITH", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8782867", nombre: "NIEBLES RODRIGUEZ ALEXANDER ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8753756", nombre: "NIEBLES SEQUEDA HUGO RAFAEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8719864", nombre: "NORIEGA MONSALVE FREDY RAFAEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8765527", nombre: "OLACIREGUI DONADO WILLIAN IVAN", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8764212", nombre: "OROZCO ORTIZ ALFREDO MANUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042432246", nombre: "OROZCO PACHECO NAZARIS PAOLA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72187273", nombre: "ORTEGA CASTILLO ERWIN ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042446601", nombre: "OSORIO BARRIOS MARIA LOURDES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8780293", nombre: "OSORIO MENDOZA JORGE MANUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32820394", nombre: "OSPINO MARCHENA DILIA ROSA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32616259", nombre: "PALACIO ARIAS MARTHA ELENA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72185523", nombre: "PELUFFO GUERRERO JEAN PAUL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32864093", nombre: "PEREZ PAEZ LEVYS ISABEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8759053", nombre: "PEREZ RODRIGUEZ WILMAN JOSE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8755319", nombre: "POLO ARIAS ABELARDO RAFAEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32863230", nombre: "POLO CASTRO TATIANA RAQUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "85125985", nombre: "PRAZCA MUÑOZ OMAR ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8745610", nombre: "PUGLIESE ORTIZ ALDO ANTONIO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8567376", nombre: "PULIDO OROZCO YACIN GEOVANY", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32746676", nombre: "QUINTERO BUSTILLO ESTHER JULIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22447062", nombre: "QUIROZ ROMERO CARMEN ALICIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22615497", nombre: "RACEDO ROSANA DONADO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8776338", nombre: "RACEDO SANDOVAL JORGE ELIECER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1129579622", nombre: "REBOLLDO SANCHEZ ADRIANA PAOLA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8761646", nombre: "REINA ORTIZ TEOFILO ALBERRO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1001875253", nombre: "RICAURTE GUERRERO ISAAC MANUEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72177831", nombre: "RINCON NAVARRO TEDDY ABDEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "42499003", nombre: "RINCONES MARIA MARLENE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8769358", nombre: "ROA SOLANO MELQUIADES ELIAS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "33195230", nombre: "ROJAS BULLOSO EMMA TERESA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8779585", nombre: "ROJAS CABRERA NELSON ENRIQUE", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "3771428", nombre: "ROJAS ESEQUIEL CANTILLO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "44151638", nombre: "ROMERO ALVARINO DAILYS AIDA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32755831", nombre: "ROMERO FANG TERESA INES", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32826681", nombre: "SANCHEZ CASTILLO LUZ MIRA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32817557", nombre: "SANCHEZ ELIZABETH VERGEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32829717", nombre: "SANDOVAL CERVANTES MONICA CECILIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32876111", nombre: "SANTANDER NEIRA ELSA SAMIRNA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22672616", nombre: "SARMIENTO BARANDICA LUISA VICTORIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22441568", nombre: "SERRANO PADILLA ZAIDA ESTHER", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32862799", nombre: "SERRANO PEREZ SANDRA SOFIA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32829341", nombre: "SOCORRO BARCELO MIRANDA MONICA DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22448285", nombre: "SOCORRO CUAVAS BARRAZA MARIA DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32810421", nombre: "SOCORRO RODRIGUEZ PUA DELIS DEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8750258", nombre: "TAMAYO AUGUSTIN SOLANO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "22587296", nombre: "TINOCO PINTO MELISSA VANESSA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "72276403", nombre: "TORRES BLANCO JAMES JAIR", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1140826500", nombre: "VARGAS MARIN YULIANA LISBEL", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8770549", nombre: "VARGAS PEDRAZA FREDYS ARTURO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32697176", nombre: "VERGARA BARRIOS LUZ MARINA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8672493", nombre: "VERGARA MARIN SANTANDER ADOLFO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "1042429152", nombre: "VERGEL CARVAJAL FRANKIE HUMBERTO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "8732268", nombre: "VILORIA DE LA ROSA FERNANDO ELIAS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32877292", nombre: "YEPEZ DORLEY CARRILLO", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "6792780", nombre: "ZAMBRANO GEOVANYS VILLALOBOS", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" },
+            { cedula: "32615952", nombre: "ZUÑIGA IRIS ACOSTA", dependencia: "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD" }
+        ];
+
+        // ================================================================
+        // Aplicar SGP a los de educación
+        // ================================================================
+        const dbData = dbDataRaw.map(p => {
+            if (p.dependencia === "SECRETARIA DE EDUCACION MUNICIPAL DE SOLEDAD") {
+                return { ...p, dependencia: p.dependencia + " SGP" };
+            }
+            return p;
+        });
+
+        // ================================================================
+        // 2. ÍNDICE PARA BÚSQUEDA RÁPIDA
+        // ================================================================
+        const dbMap = new Map();
+        dbData.forEach(p => {
+            if (!dbMap.has(p.cedula)) {
+                dbMap.set(p.cedula, p);
+            }
+        });
+
+        // ================================================================
+        // 3. ESTADO DE LA APLICACIÓN
+        // ================================================================
+        let attendees = [];
+        let meetingTitle = '';
+        let meetingDate = '';
+
+        // ================================================================
+        // 4. DOM REFS
+        // ================================================================
+        const cedulaInput = document.getElementById('cedulaInput');
+        const nombreInput = document.getElementById('nombreInput');
+        const dependenciaInput = document.getElementById('dependenciaInput');
+        const searchResult = document.getElementById('searchResult');
+        const searchMsg = document.getElementById('searchMsg');
+        const btnAgregar = document.getElementById('btnAgregar');
+        const attendanceBody = document.getElementById('attendanceBody');
+        const totalBadge = document.getElementById('totalBadge');
+        const listBadge = document.getElementById('listBadge');
+        const statTotal = document.getElementById('statTotal');
+        const statLast = document.getElementById('statLast');
+        const statDbSize = document.getElementById('statDbSize');
+        const meetingTitleInput = document.getElementById('meetingTitle');
+        const meetingDateInput = document.getElementById('meetingDate');
+        const headerFecha = document.getElementById('headerFecha');
+        const heroFecha = document.getElementById('heroFecha');
+
+        // Manual
+        const manualForm = document.getElementById('manualForm');
+        const manualCedula = document.getElementById('manualCedula');
+        const manualNombre = document.getElementById('manualNombre');
+        const manualDependencia = document.getElementById('manualDependencia');
+
+        // ================================================================
+        // 5. FUNCIONES AUXILIARES
+        // ================================================================
+        function formatDate(d) {
+            const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+            return d.toLocaleDateString('es-CO', opts);
+        }
+
+        function formatTime(d) {
+            return d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function nowStr() {
+            const d = new Date();
+            return formatTime(d);
+        }
+
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // ================================================================
+        // 6. TOAST
+        // ================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ================================================================
+        // 7. BÚSQUEDA DE CÉDULA
+        // ================================================================
+        function buscarCedula() {
+            const cedula = cedulaInput.value.trim();
+            if (!cedula) {
+                searchResult.className = 'search-result';
+                searchResult.style.display = 'none';
+                nombreInput.value = '';
+                dependenciaInput.value = '';
+                btnAgregar.disabled = true;
+                return;
+            }
+
+            const persona = dbMap.get(cedula);
+            if (persona) {
+                const yaRegistrado = attendees.some(a => a.cedula === cedula);
+                if (yaRegistrado) {
+                    searchResult.className = 'search-result duplicate';
+                    searchResult.style.display = 'flex';
+                    searchMsg.textContent = `⚠️ ${persona.nombre} ya está registrado en esta actividad.`;
+                    nombreInput.value = persona.nombre;
+                    dependenciaInput.value = persona.dependencia;
+                    btnAgregar.disabled = true;
+                    return;
+                }
+                searchResult.className = 'search-result found';
+                searchResult.style.display = 'flex';
+                searchMsg.textContent = `✅ Encontrado: ${persona.nombre}`;
+                nombreInput.value = persona.nombre;
+                dependenciaInput.value = persona.dependencia;
+                btnAgregar.disabled = false;
+            } else {
+                searchResult.className = 'search-result not-found';
+                searchResult.style.display = 'flex';
+                searchMsg.textContent = `❌ No se encontró la cédula ${cedula}. Puede agregarla manualmente.`;
+                nombreInput.value = '';
+                dependenciaInput.value = '';
+                btnAgregar.disabled = true;
+                manualCedula.value = cedula;
+                manualForm.classList.add('open');
+            }
+        }
+
+        // ================================================================
+        // 8. AGREGAR ASISTENTE (desde búsqueda)
+        // ================================================================
+        function agregarAsistente() {
+            const cedula = cedulaInput.value.trim();
+            const nombre = nombreInput.value.trim();
+            const dependencia = dependenciaInput.value.trim();
+
+            if (!cedula || !nombre || !dependencia) {
+                showToast('Complete todos los campos antes de agregar.', 'warning');
+                return;
+            }
+
+            if (attendees.some(a => a.cedula === cedula)) {
+                showToast(`${nombre} ya está registrado.`, 'warning');
+                return;
+            }
+
+            const hora = nowStr();
+            attendees.push({ cedula, nombre, dependencia, hora });
+            renderAttendance();
+            showToast(`✅ ${nombre} agregado correctamente.`, 'success');
+
+            cedulaInput.value = '';
+            nombreInput.value = '';
+            dependenciaInput.value = '';
+            searchResult.style.display = 'none';
+            btnAgregar.disabled = true;
+            cedulaInput.focus();
+            manualForm.classList.remove('open');
+        }
+
+        // ================================================================
+        // 9. AGREGAR MANUAL
+        // ================================================================
+        function agregarManual() {
+            const cedula = manualCedula.value.trim();
+            const nombre = manualNombre.value.trim();
+            const dependencia = manualDependencia.value.trim();
+
+            if (!cedula || !nombre || !dependencia) {
+                showToast('Complete todos los campos para el registro manual.', 'warning');
+                return;
+            }
+
+            if (attendees.some(a => a.cedula === cedula)) {
+                showToast(`La cédula ${cedula} ya está registrada.`, 'warning');
+                return;
+            }
+
+            const hora = nowStr();
+            attendees.push({ cedula, nombre, dependencia, hora });
+            renderAttendance();
+            showToast(`✅ ${nombre} agregado manualmente.`, 'success');
+
+            manualCedula.value = '';
+            manualNombre.value = '';
+            manualDependencia.value = '';
+            manualForm.classList.remove('open');
+            cedulaInput.focus();
+        }
+
+        // ================================================================
+        // 10. ELIMINAR ASISTENTE
+        // ================================================================
+        function eliminarAsistente(cedula) {
+            const persona = attendees.find(a => a.cedula === cedula);
+            if (!persona) return;
+            if (confirm(`¿Eliminar a ${persona.nombre} de la lista?`)) {
+                attendees = attendees.filter(a => a.cedula !== cedula);
+                renderAttendance();
+                showToast(`🗑️ ${persona.nombre} eliminado.`, 'info');
+            }
+        }
+
+        // ================================================================
+        // 11. RENDERIZAR TABLA
+        // ================================================================
+        function renderAttendance() {
+            const tbody = attendanceBody;
+            const total = attendees.length;
+
+            totalBadge.textContent = total;
+            listBadge.textContent = total;
+            statTotal.textContent = total;
+
+            if (total === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="table-empty">
+                            <i class="fas fa-user-slash"></i>
+                            No hay asistentes registrados aún
+                        </td>
+                    </tr>
+                `;
+                statLast.textContent = '—';
+                return;
+            }
+
+            const last = attendees[attendees.length - 1];
+            statLast.textContent = `${last.nombre} (${last.hora})`;
+
+            let html = '';
+            attendees.forEach((a, i) => {
+                html += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${a.cedula}</strong></td>
+                        <td>${a.nombre}</td>
+                        <td>${a.dependencia}</td>
+                        <td>${a.hora}</td>
+                        <td>
+                            <button class="remove-btn" onclick="eliminarAsistente('${a.cedula}')" title="Eliminar">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ================================================================
+        // 12. ACTUALIZAR INFO DE ACTIVIDAD
+        // ================================================================
+        function updateMeetingInfo() {
+            meetingTitle = meetingTitleInput.value.trim();
+            meetingDate = meetingDateInput.value;
+            if (meetingTitle) {
+                showToast(`📌 Actividad guardada: "${meetingTitle}"`, 'success');
+            } else {
+                showToast('Nombre de la actividad actualizado.', 'info');
+            }
+        }
+
+        // ================================================================
+        // 13. REINICIAR SISTEMA
+        // ================================================================
+        function resetSystem() {
+            if (attendees.length === 0 && !meetingTitle && !meetingDateInput.value) {
+                showToast('El sistema ya está limpio.', 'info');
+                return;
+            }
+            if (!confirm('¿Reiniciar todo el sistema? Se perderá la lista de asistentes actual.')) return;
+
+            attendees = [];
+            meetingTitle = '';
+            meetingDate = '';
+            meetingTitleInput.value = '';
+            meetingDateInput.value = '';
+            cedulaInput.value = '';
+            nombreInput.value = '';
+            dependenciaInput.value = '';
+            searchResult.style.display = 'none';
+            btnAgregar.disabled = true;
+            manualCedula.value = '';
+            manualNombre.value = '';
+            manualDependencia.value = '';
+            manualForm.classList.remove('open');
+            renderAttendance();
+            showToast('🔄 Sistema reiniciado correctamente.', 'info');
+            cedulaInput.focus();
+        }
+
+        // ================================================================
+        // 14. GENERAR PDF - IMPRESIÓN NATIVA DEL NAVEGADOR
+        // ================================================================
+        // html2canvas/html2pdf.js resultó poco confiable al abrir el archivo
+        // como file:// (canvas en blanco de forma silenciosa, sin errores).
+        // Se usa en su lugar window.print() + las reglas @media print ya
+        // definidas en el CSS: 100% nativo, sin dependencias externas y sin
+        // problemas de CORS/canvas. El usuario elige "Guardar como PDF" en
+        // el diálogo de impresión del navegador.
+        function generarPDF() {
+            if (attendees.length === 0) {
+                showToast('No hay asistentes para generar el PDF.', 'warning');
+                return;
+            }
+
+            const title = meetingTitleInput.value.trim() || 'Actividad sin nombre';
+            const date = meetingDateInput.value || getTodayStr();
+            const fechaFormateada = new Date(date + 'T00:00:00').toLocaleDateString('es-CO', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const now = new Date();
+            const fechaGeneracion = formatDate(now) + ' ' + formatTime(now);
+
+            const printHeader = document.getElementById('printHeader');
+            printHeader.innerHTML = `
+                <div class="print-letterhead">
+                    <div>
+                        <h1>Alcaldía Municipal de Soledad</h1>
+                        <p>Control de Asistencia a Actividades</p>
+                    </div>
+                    <img src="${LOGO_SRC}" alt="Logo" />
+                </div>
+                <div class="print-meta">
+                    <div><strong>Actividad:</strong> ${title}</div>
+                    <div><strong>Fecha:</strong> ${fechaFormateada}</div>
+                    <div><strong>Total asistentes:</strong> ${attendees.length}</div>
+                </div>
+            `;
+
+            const printFooter = document.getElementById('printFooter');
+            printFooter.innerHTML = `
+                <span>Documento generado el: ${fechaGeneracion}</span>
+                <span>Alcaldía de Soledad · Sistema de Asistencia</span>
+            `;
+
+            const originalTitle = document.title;
+            document.title = `Asistencia_${title.replace(/\s+/g,'_')}_${date}`;
+
+            const limpiar = () => {
+                document.title = originalTitle;
+                printHeader.innerHTML = '';
+                printFooter.innerHTML = '';
+                window.removeEventListener('afterprint', limpiar);
+            };
+            window.addEventListener('afterprint', limpiar);
+
+            window.print();
+        }
+
+        // ================================================================
+        // 16. EXPORTAR EXCEL (.xlsx)
+        // ================================================================
+        function exportarExcel() {
+            if (attendees.length === 0) {
+                showToast('No hay asistentes para exportar.', 'warning');
+                return;
+            }
+
+            const title = meetingTitleInput.value.trim() || 'Actividad';
+            const date = meetingDateInput.value || getTodayStr();
+
+            const data = attendees.map((a, i) => ({
+                '#': i + 1,
+                'Identidad': a.cedula,
+                'Nombre': a.nombre,
+                'Dependencia': a.dependencia,
+                'Hora': a.hora
+            }));
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Asistentes');
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], { type: 'application/octet-stream' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Asistencia_${title.replace(/\s+/g,'_')}_${date}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            showToast('📊 Archivo Excel exportado correctamente.', 'success');
+        }
+
+        // ================================================================
+        // 17. TOGGLE MANUAL
+        // ================================================================
+        function toggleManual() {
+            manualForm.classList.toggle('open');
+            if (manualForm.classList.contains('open')) {
+                manualCedula.focus();
+            }
+        }
+
+        // ================================================================
+        // 18. INICIALIZACIÓN
+        // ================================================================
+        function init() {
+            const hoy = new Date();
+            const hoyStr = getTodayStr();
+            meetingDateInput.value = hoyStr;
+            meetingDate = hoyStr;
+            const fechaLegible = formatDate(hoy);
+            headerFecha.textContent = fechaLegible;
+            heroFecha.textContent = `📅 ${fechaLegible}`;
+
+            statDbSize.textContent = dbMap.size;
+
+            cedulaInput.addEventListener('input', buscarCedula);
+            cedulaInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!btnAgregar.disabled) {
+                        agregarAsistente();
+                    } else {
+                        buscarCedula();
+                        if (!btnAgregar.disabled) {
+                            agregarAsistente();
+                        }
+                    }
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    manualForm.classList.remove('open');
+                    cedulaInput.focus();
+                }
+            });
+
+            cedulaInput.focus();
+            renderAttendance();
+            showToast('👋 Sistema listo. Digite una cédula para comenzar.', 'info');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
